@@ -1,4 +1,3 @@
-import { LIMIT, LIMIT_MESSAGE, recordTask, used } from './quota'
 import { useEffect, useState } from 'react'
 
 export default function PageTool({ mode }: { mode: 'split' | 'rotate' }) {
@@ -26,7 +25,6 @@ export default function PageTool({ mode }: { mode: 'split' | 'rotate' }) {
 
   async function run() {
     if (!file) return
-    if (used() >= LIMIT) return setError(LIMIT_MESSAGE)
     setBusy(true); reset()
     try {
       const { splitPdf, rotatePdf } = await import('./pdf')
@@ -40,7 +38,6 @@ export default function PageTool({ mode }: { mode: 'split' | 'rotate' }) {
         outputs.forEach((o, i) => zip.file(`${base}-part-${i + 1}.pdf`, o))
         blob = await zip.generateAsync({ type: 'blob' }); name = `${base}-split.zip`
       }
-      recordTask()
       setResult({ url: URL.createObjectURL(blob), name })
     } catch (e) {
       setError(e instanceof RangeError ? e.message : 'Processing failed. Try a different PDF.')

@@ -25,11 +25,6 @@ assert.equal((await PDFDocument.load(await resave(await make(3)))).getPageCount(
 console.log('compress test passed')
 
 import { stamp } from './src/convert'
-import { used, recordTask } from './src/quota'
 assert.equal((await PDFDocument.load(await stamp(await make(2), 'DRAFT'))).getPageCount(), 2)
 await assert.rejects(stamp(await make(1), 'गोपनीय'), RangeError)
-const store: Record<string, string> = {}
-Object.assign(globalThis, { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v } } })
-recordTask(); recordTask(); assert.equal(used(), 2)
-store['fc-usage'] = '{"day":"2000-01-01","count":10}'; assert.equal(used(), 0)
-console.log('stamp and limit tests passed')
+console.log('stamp tests passed')

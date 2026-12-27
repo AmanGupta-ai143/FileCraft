@@ -1,4 +1,3 @@
-import { LIMIT, LIMIT_MESSAGE, recordTask, used } from './quota'
 import { useEffect, useState } from 'react'
 import { ArrowUp, X } from 'lucide-react'
 
@@ -37,7 +36,6 @@ export default function ConvertTool({ slug, label }: { slug: string; label: stri
     update(next)
   }
   async function run() {
-    if (used() >= LIMIT) return setError(LIMIT_MESSAGE)
     setBusy(true); setError(''); setStatus('')
     try {
       const outputs = await (await import('./convert')).convert(slug, files, ranges, option, setStatus)
@@ -47,7 +45,6 @@ export default function ConvertTool({ slug, label }: { slug: string; label: stri
         outputs.forEach(o => zip.file(o.name, o.data))
         data = await zip.generateAsync({ type: 'blob' }); name = `${slug}.zip`
       }
-      recordTask()
       setResult({ url: URL.createObjectURL(data), name })
     } catch (e) {
       setError(e instanceof RangeError ? e.message : 'Conversion failed. The file may be damaged, protected or too large.')
