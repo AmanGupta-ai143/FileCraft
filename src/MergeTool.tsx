@@ -1,3 +1,4 @@
+import { LIMIT, LIMIT_MESSAGE, recordTask, used } from './quota'
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 const MAX = 100 * 1024 * 1024
@@ -21,10 +22,12 @@ export default function MergeTool() {
   const move = (i: number, d: number) => { const n = [...files]; [n[i], n[i + d]] = [n[i + d], n[i]]; update(n) }
 
   async function run() {
+    if (used() >= LIMIT) return setError(LIMIT_MESSAGE)
     setBusy(true); setError('')
     try {
       const { mergePdfs } = await import('./merge')
       const out = await mergePdfs(await Promise.all(files.map(f => f.arrayBuffer())))
+      recordTask()
       setUrl(URL.createObjectURL(new Blob([new Uint8Array(out)], { type: 'application/pdf' })))
     } catch {
       setError('Merge failed. A file may be damaged or password-protected. Remove it and try again.')

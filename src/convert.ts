@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, StandardFonts, degrees } from 'pdf-lib'
 import { parseRanges } from './pdf'
 
 export type Out = { name: string; data: Blob }
@@ -23,13 +23,14 @@ const toBlob = (canvas: HTMLCanvasElement, type: string, quality = 0.92) => new 
   canvas.toBlob(b => b ? ok(b) : fail(new Error('Image too large')), type, quality))
 
 // createImageBitmap applies the photo's EXIF orientation
-async function redraw(file: File, type: string) {
+async function redraw(file: File, type: string, quality = 0.92, width?: number) {
   const bmp = await createImageBitmap(file)
-  const canvas = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height })
+  const w = width ?? bmp.width, h = Math.max(1, Math.round(bmp.height * w / bmp.width))
+  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
   const ctx = canvas.getContext('2d')!
-  if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bmp.width, bmp.height) }
-  ctx.drawImage(bmp, 0, 0); bmp.close()
-  return toBlob(canvas, type)
+  if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h) }
+  ctx.drawImage(bmp, 0, 0, w, h); bmp.close()
+  return toBlob(canvas, type, quality)
 }
 type Progress = (message: string) => void
 type Rendered = { data: Blob; width: number; height: number }
@@ -83,6 +84,31 @@ async function ocr(file: File, language: string, progress: Progress) {
     return [{ name: `${base(file)}.txt`, data: new Blob([text.join('\n\n')], { type: 'text/plain' }) }]
   } finally { await worker.terminate() }
 }
+export async function stamp(bytes: ArrayBuffer, watermark?: string) {
+  const doc = await PDFDocument.load(bytes)
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  try { if (watermark) font.encodeText(watermark) } catch { throw new RangeError('Use English letters, numbers and common symbols.') }
+  doc.getPages().forEach((page, i) => {
+    const { x, y, width, height } = page.getCropBox()
+    if (!watermark) return page.drawText(String(i + 1), { x: x + width / 2, y: y + 20, size: 11, font })
+    const size = Math.min(60, width * 0.9 / font.widthOfTextAtSize(watermark, 1))
+    const half = font.widthOfTextAtSize(watermark, size) / 2 * Math.SQRT1_2
+    page.drawText(watermark, { x: x + width / 2 - half, y: y + height / 2 - half, size, font, rotate: degrees(45), opacity: 0.25 })
+  })
+  return doc.save()
+}
+async function imageTool(slug: string, files: File[], value: string): Promise<Out[]> {
+  const width = slug === 'resize-image' ? Number(value) : undefined
+  if (width !== undefined && !(Number.isInteger(width) && width >= 1 && width <= 8000)) throw new RangeError('Enter a width from 1 to 8000.')
+  const out: Out[] = []
+  for (const [i, f] of files.entries()) {
+    const type = /png$/i.test(f.name) ? 'image/png' : /webp$/i.test(f.name) ? 'image/webp' : 'image/jpeg'
+    const data = await redraw(f, type, width ? 0.92 : 0.65, width)
+    if (!width && data.size >= f.size) throw new RangeError(`${f.name} is already compact. Remove it and try again.`)
+    out.push({ name: `${base(f)}-${i + 1}.${type === 'image/jpeg' ? 'jpg' : type.slice(6)}`, data })
+  }
+  return out
+}
 export async function convert(slug: string, files: File[], ranges: string, option: string, progress: Progress): Promise<Out[]> {
   const first = files[0]
   if (slug === 'extract-pdf-pages') return [{ name: `${base(first)}-pages.pdf`, data: pdfBlob(await extractPages(await first.arrayBuffer(), ranges)) }]
@@ -97,6 +123,14 @@ export async function convert(slug: string, files: File[], ranges: string, optio
     const jpegs: ArrayBuffer[] = []
     for (const f of files) jpegs.push(await (await redraw(f, 'image/jpeg')).arrayBuffer())
     return [{ name: 'images.pdf', data: pdfBlob(await jpegsToPdf(jpegs)) }]
+  }
+  if (slug === 'add-page-numbers' || slug === 'watermark-pdf')
+    return [{ name: `${base(first)}-${slug === 'watermark-pdf' ? 'watermarked' : 'numbered'}.pdf`, data: pdfBlob(await stamp(await first.arrayBuffer(), slug === 'watermark-pdf' ? ranges.trim() : undefined)) }]
+  if (slug === 'compress-image' || slug === 'resize-image') return imageTool(slug, files, ranges)
+  if (slug === 'create-zip') {
+    const zip = new (await import('jszip')).default()
+    files.forEach((f, i) => zip.file(zip.file(f.name) ? `${i + 1}-${f.name}` : f.name, f))
+    return [{ name: 'files.zip', data: await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' }) }]
   }
   const ext = slug === 'jpg-to-png' ? 'png' : 'jpg'
   const out: Out[] = []

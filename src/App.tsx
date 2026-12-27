@@ -4,6 +4,7 @@ import { categories, tools } from './registry'
 import MergeTool from './MergeTool'
 import PageTool from './PageTool'
 import ConvertTool from './ConvertTool'
+import { LIMIT, used } from './quota'
 import seo from './seo.json'
 import ToolCard from './ToolCard'
 import { faqs, pages } from './pages'
@@ -11,13 +12,23 @@ import { faqs, pages } from './pages'
 const intro: Record<string, string> = {
   PDF: 'Organise, combine and convert PDF files.', Image: 'Convert images between common formats.',
   Word: 'Turn Word documents into other formats.', Excel: 'Turn spreadsheets into other formats.',
-  OCR: 'Get text out of scanned pages.',
+  OCR: 'Get text out of scanned pages.', Files: 'Pack files together.',
 }
 
 const steps: Record<string, string[]> = {
   'merge-pdf': ['Add two or more PDFs.', 'Arrange them with the arrows.', 'Merge, then download.'],
   'split-pdf': ['Add one PDF.', 'Enter page ranges, such as 1-3, 5.', 'Split, then download the PDF or ZIP.'],
   'rotate-pdf': ['Add one PDF.', 'Pick an angle and, if needed, the pages.', 'Rotate, then download.'],
+}
+
+function Usage() {
+  const [count, setCount] = useState(used)
+  useEffect(() => {
+    const update = () => setCount(used())
+    window.addEventListener('fc-usage', update)
+    return () => window.removeEventListener('fc-usage', update)
+  }, [])
+  return <p className="mb-4 text-sm font-medium text-brand">{Math.max(0, LIMIT - count)} of {LIMIT} free tasks left today</p>
 }
 
 function NotFound() {
@@ -68,6 +79,7 @@ function ToolPage() {
     <Link to="/" className="text-sm underline">All tools</Link>
     <h1 className="mt-3 text-3xl font-semibold">{tool.name}</h1>
     <p className="mb-6 mt-2">{(seo as Record<string, string[]>)[tool.slug]?.[1] ?? tool.description}</p>
+    <Usage />
     {slug === 'merge-pdf' ? <MergeTool /> : slug === 'split-pdf' || slug === 'rotate-pdf'
       ? <PageTool key={slug} mode={slug === 'split-pdf' ? 'split' : 'rotate'} />
       : <ConvertTool key={slug} slug={tool.slug} label={tool.name} />}

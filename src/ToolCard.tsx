@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
-import { Combine, FileImage, FileOutput, FileText, Image, ImageDown, Images, Minimize2, RotateCw, ScanText, Scissors, Table, type LucideIcon } from 'lucide-react'
+import { Archive, Combine, Droplet, Hash, Scaling, Shrink, FileImage, FileOutput, FileText, Image, ImageDown, Images, Minimize2, RotateCw, ScanText, Scissors, Table, type LucideIcon } from 'lucide-react'
 import type { Tool } from './registry'
 
 const icons: Record<string, LucideIcon> = {
-  'merge-pdf': Combine, 'split-pdf': Scissors, 'compress-pdf': Minimize2, 'rotate-pdf': RotateCw,
+  'merge-pdf': Combine, 'add-page-numbers': Hash, 'watermark-pdf': Droplet, 'compress-image': Shrink, 'resize-image': Scaling, 'create-zip': Archive, 'split-pdf': Scissors, 'compress-pdf': Minimize2, 'rotate-pdf': RotateCw,
   'extract-pdf-pages': FileOutput, 'image-to-pdf': Images, 'pdf-to-jpg': FileImage, 'jpg-to-png': Image,
   'png-to-jpg': ImageDown, 'word-to-pdf': FileText, 'excel-to-pdf': Table, 'ocr-pdf': ScanText,
 }
 const tones: Record<Tool['category'], string> = {
   PDF: 'bg-rose-50 text-rose-600', Image: 'bg-amber-50 text-amber-700', Word: 'bg-blue-50 text-blue-700',
-  Excel: 'bg-emerald-50 text-emerald-700', OCR: 'bg-violet-50 text-violet-700',
+  Excel: 'bg-emerald-50 text-emerald-700', OCR: 'bg-violet-50 text-violet-700', Files: 'bg-slate-100 text-slate-700',
 }
 
 export default function ToolCard({ tool }: { tool: Tool }) {

@@ -6,7 +6,7 @@ const site = host && `https://${host.replace(/^https?:\/\//, '').replace(/\/$/, 
 const template = readFileSync('dist/index.html', 'utf8')
 const routes = [['', 'Your Documents. Simplified.', 'Free document tools that work in your browser.'],
   ...Object.entries(seo).map(([slug, [name, text]]) => [slug, name, text]),
-  ...['pdf', 'image', 'ocr'].map(c => [`category/${c}`, `${c === 'image' ? 'Image' : c.toUpperCase()} tools`, `FileCraft ${c} tools.`]),
+  ...['pdf', 'image', 'ocr', 'files'].map(c => [`category/${c}`, `${c === 'image' ? 'Image' : c.toUpperCase()} tools`, `FileCraft ${c} tools.`]),
   ...['about', 'pricing', 'privacy', 'terms', 'cookies', 'disclaimer'].map(p => [p, p[0].toUpperCase() + p.slice(1), `FileCraft ${p} page.`])]
 for (const [path, name, text] of routes) {
   const html = template
