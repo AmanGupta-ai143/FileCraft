@@ -1,0 +1,12 @@
+{
+"merge-pdf":["Merge PDF","Combine several PDF files into one, in the order you choose, inside your browser.","Useful for joining assignment pages or certificates. Total size limit: 100 MB."],
+"split-pdf":["Split PDF","Split a PDF by page range and download each range as its own file.","Enter 1-3, 5 to get two files in one ZIP."],
+"compress-pdf":["Compress PDF","Try to reduce a PDF’s size, with a choice between keeping text or shrinking scans.","Some files are already compact. You are told when a method cannot shrink yours."],
+"rotate-pdf":["Rotate PDF","Turn all or selected PDF pages by 90, 180 or 270 degrees.","Leave the page box empty to rotate every page."],
+"extract-pdf-pages":["Extract PDF pages","Pick pages from a PDF and save them together as a new file.","Unlike Split PDF, all the ranges you enter go into one PDF."],
+"image-to-pdf":["Image to PDF","Turn JPG and PNG images into a single PDF, one image per page.","Use the arrow to set the page order before converting."],
+"pdf-to-jpg":["PDF to JPG","Save each page of a PDF as a JPG image.","Several pages download as a ZIP. Limit: 100 pages."],
+"jpg-to-png":["JPG to PNG","Convert one or many JPG images to PNG.","PNG files are often larger than the JPG originals."],
+"png-to-jpg":["PNG to JPG","Convert one or many PNG images to JPG.","JPG has no transparency, so transparent areas turn white."],
+"ocr-pdf":["OCR PDF","Get the text out of a scanned PDF in English or Hindi as a text file.","Check the result against the original, especially numbers and names. Limit: 30 pages."]
+}
